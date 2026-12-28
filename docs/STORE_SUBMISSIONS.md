@@ -79,7 +79,9 @@ Verify with: `spctl --assess --verbose /Applications/DiscogSpinner.app`
 Required for: Microsoft Store submission.
 - Register at https://partner.microsoft.com/dashboard ($19 one-time)
 - Reserve the app name **"Spinner for Discogs"**
-- No code changes needed — CI already produces the NSIS `.exe` that Partner Center accepts directly
+- CI builds the `.msix` to upload. Put the Identity and Publisher values from Partner Center
+  in `packaging/msix/Package.appxmanifest` first. (An `.exe` submission would need a trusted
+  code-signing certificate, which this project does not have.)
 
 ---
 

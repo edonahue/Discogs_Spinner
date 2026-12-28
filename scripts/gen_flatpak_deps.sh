@@ -14,7 +14,6 @@
 #   3. Reminds you to uncomment the "- python3-deps.json" include in the manifest
 #      and to commit the generated file alongside it.
 #
-# Keep the dependency list below in sync with the runtime deps in pyproject.toml.
 # (Build-only / dev / test extras are intentionally excluded — Flathub builds the
 # app, it does not run the test suite.)
 
@@ -28,25 +27,19 @@ OUTPUT="$MANIFEST_DIR/python3-deps.json"
 GNOME_SDK="org.gnome.Sdk//48"
 
 # Runtime dependencies (core + optional Spotify/YouTube Music integrations).
-DEPS=(
-    httpx
-    uvicorn
-    fastapi
-    starlette
-    anyio
-    h11
-    httpcore
-    typer
-    rich
-    python-dotenv
-    ytmusicapi
-    platformdirs
-    keyring
-    rapidfuzz
-    certifi
-    idna
-    sniffio
-)
+# Read from pyproject.toml with their version limits, so the Flatpak gets the
+# versions the app was tested with. The generator adds what these need.
+DEPS_LIST="$(python3 - "$REPO_ROOT/pyproject.toml" <<'PY'
+import sys
+import tomllib
+
+with open(sys.argv[1], "rb") as handle:
+    project = tomllib.load(handle)["project"]
+extras = project["optional-dependencies"]
+print("\n".join([*project["dependencies"], *extras["spotify"], *extras["web"]]))
+PY
+)"
+mapfile -t DEPS <<<"$DEPS_LIST"
 
 if ! command -v flatpak-pip-generator >/dev/null 2>&1; then
     echo "error: flatpak-pip-generator not found on PATH." >&2

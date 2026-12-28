@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 
 def to_int(value: object, *, default: int = 0) -> int:
     if isinstance(value, bool):
@@ -9,7 +11,8 @@ def to_int(value: object, *, default: int = 0) -> int:
     if isinstance(value, int):
         return value
     if isinstance(value, float):
-        return int(value)
+        # JSON may hold NaN and Infinity, and int() refuses both.
+        return int(value) if math.isfinite(value) else default
     if isinstance(value, str):
         text = value.strip()
         if text:
@@ -43,9 +46,7 @@ def to_optional_int(value: object) -> int | None:
     if isinstance(value, int):
         return value
     if isinstance(value, float):
-        if value == int(value):
-            return int(value)
-        return None
+        return int(value) if value.is_integer() else None
     text = str(value).strip()
     if not text:
         return None

@@ -165,9 +165,10 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install full profile
+        # Without the web extra the API tests skip themselves.
         run: |
           python -m pip install --upgrade pip
-          python -m pip install ".[dev,spotify]"
+          python -m pip install ".[dev,spotify,web]"
 
       - name: Run full test suite
         # The complete suite (vs. the curated fast subset above). GTK widget

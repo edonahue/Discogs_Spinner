@@ -19,6 +19,7 @@ def test_core_plus_ci_workflow_has_split_profiles_and_os_artifacts():
         "test-plus:",
         "pip install \".[dev]\"",
         "pip install \".[dev,spotify]\"",
+        "pip install \".[dev,spotify,web]\"",
         "build-artifacts:",
         "ubuntu-latest",
         "macos-latest",

@@ -95,6 +95,11 @@ this doc currently lays out options rather than committing to one.
 
 ### Secrets (once a `.pfx` is in hand)
 
+These two are not enough yet: CI passes them on, but nothing imports the certificate
+and `bundle.windows.certificateThumbprint` in `tauri.conf.json` is still `null`. Both
+steps are described in Tauri's [Windows signing guide](https://v2.tauri.app/distribute/sign/windows/).
+Until they are added, Windows builds stay unsigned.
+
 | Secret | Value |
 |---|---|
 | `WINDOWS_CERTIFICATE` | base64 of the password-protected `.pfx` |

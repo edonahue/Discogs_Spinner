@@ -227,7 +227,8 @@ jobs:
           export_if_set APPLE_SIGNING_IDENTITY "${SECRET_APPLE_SIGNING_IDENTITY:-}"
           export_if_set APPLE_ID "${SECRET_APPLE_ID:-}"
           export_if_set APPLE_TEAM_ID "${SECRET_APPLE_TEAM_ID:-}"
-          export_if_set APPLE_APP_SPECIFIC_PASSWORD "${SECRET_APPLE_APP_SPECIFIC_PASSWORD:-}"
+          # Tauri reads this one under the name APPLE_PASSWORD.
+          export_if_set APPLE_PASSWORD "${SECRET_APPLE_APP_SPECIFIC_PASSWORD:-}"
           export_if_set WINDOWS_CERTIFICATE "${SECRET_WINDOWS_CERTIFICATE:-}"
           export_if_set WINDOWS_CERTIFICATE_PASSWORD "${SECRET_WINDOWS_CERTIFICATE_PASSWORD:-}"
 
@@ -404,7 +405,8 @@ jobs:
 
           # Update manifest version to match app version (x.y.z.0 format)
           $manifest = Get-Content packaging/msix/Package.appxmanifest -Raw
-          $manifest = $manifest -creplace 'Version="[^"]*"', "Version=`"$env:APP_VERSION.0`""
+          # The space keeps MinVersion, the oldest Windows it runs on, as it is.
+          $manifest = $manifest -creplace '(?<=\s)Version="[^"]*"', "Version=`"$env:APP_VERSION.0`""
           $manifest | Set-Content "$pkgDir\AppxManifest.xml"
 
           # Copy tile assets
@@ -755,6 +757,10 @@ jobs:
         shell: bash
         run: |
           if [[ ! -f "$RELEASE_NOTES_PATH" ]]; then
+            if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "ERROR: $RELEASE_NOTES_PATH is missing. Write the notes before releasing $RELEASE_TAG." >&2
+              exit 1
+            fi
             echo "WARNING: $RELEASE_NOTES_PATH not found — using placeholder for test/dev tag."
             mkdir -p "$(dirname "$RELEASE_NOTES_PATH")"
             printf '# Spinner for Discogs %s\n\nTest/CI build.\n' "$RELEASE_TAG" > "$RELEASE_NOTES_PATH"
