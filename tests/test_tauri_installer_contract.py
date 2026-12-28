@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 
@@ -293,3 +294,16 @@ def test_tauri_config_uses_top_level_identifier_only():
     assert "identifier" not in bundle
     assert bundle["icon"][0] == "../icons/32x32.png"
     assert "msix" not in bundle["targets"]
+
+
+def test_the_msix_version_step_leaves_the_oldest_windows_version_alone():
+    workflow = _read(".github/workflows/installer_build.yml")
+    found = re.search(r"-creplace '([^']+)', \"Version=", workflow)
+    assert found
+    manifest = _read("packaging/msix/Package.appxmanifest")
+    changed, count = re.subn(found.group(1), 'Version="9.8.7.0"', manifest)
+    assert count == 1
+    assert 'Version="9.8.7.0"\n    ProcessorArchitecture' in changed
+    assert re.findall(r'MinVersion="[^"]*"', changed) == re.findall(
+        r'MinVersion="[^"]*"', manifest
+    )
