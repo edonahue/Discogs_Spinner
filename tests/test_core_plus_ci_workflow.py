@@ -22,7 +22,7 @@ def test_core_plus_ci_workflow_has_split_profiles_and_os_artifacts():
         "pip install \".[dev,spotify,web]\"",
         "build-artifacts:",
         "ubuntu-latest",
-        "macos-latest",
+        "macos-15-intel",
         "windows-latest",
         "./scripts/build_artifacts.sh all",
         "discogs_player-core-${{ matrix.os }}",
