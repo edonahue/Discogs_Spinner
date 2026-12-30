@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 
 def as_str(value: object | None, fallback: str = "") -> str:
     if value is None:
@@ -13,8 +15,11 @@ def as_str(value: object | None, fallback: str = "") -> str:
 def as_int(value: object | None, default: int = 0) -> int:
     if isinstance(value, bool):
         return int(value)
-    if isinstance(value, (int, float)):
-        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        # int() refuses NaN and Infinity.
+        return int(value) if math.isfinite(value) else default
     if isinstance(value, str):
         text = value.strip()
         if text:
@@ -43,8 +48,10 @@ def as_optional_int(value: object | None) -> int | None:
         return None
     if isinstance(value, bool):
         return int(value)
-    if isinstance(value, (int, float)):
-        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) else None
     if isinstance(value, str):
         text = value.strip()
         if not text:
